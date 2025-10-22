@@ -16,24 +16,22 @@ class RegistrationScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    BlocListener<RegisterBloc, RegisterState>(
-      listener: (context, state) {
-        if (state.isSuccess) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Registration successfull')),
-          );
-          context.go(RouteNames.bottomSheet);
-        } else if (state.errorMessage != null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.errorMessage.toString())),
-          );
-        }
-      },
-    );
-
-    return BlocProvider(
+   return BlocProvider(
       create: (_) => RegisterBloc(),
-      child: Scaffold(
+      child:   BlocListener<RegisterBloc, RegisterState>(
+        listener: (context, state) {
+          if (state.isSuccess) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Registration successfull')),
+            );
+            context.go(RouteNames.bottomSheet);
+          } else if (state.errorMessage != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(state.errorMessage.toString())),
+            );
+          }
+        },
+        child:  Scaffold(
         body: Container(
           width: 100.w,
           height: 100.h,
@@ -57,7 +55,7 @@ class RegistrationScreen extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 
