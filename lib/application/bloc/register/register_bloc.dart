@@ -65,15 +65,15 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
          logger.e("firebase catch ${e.toString()}");
       }
       String message = "something went wrong";
-      if (e.code == 'email-already-is-use') {
-        message = 'Email alreayd in use';
+      if (e.code == 'email-already-in-use') {
+        message = 'Email already in use';
       } else if (e.code == 'invalid-email') {
         message = 'Invalid email address';
       } else if (e.code == 'weak-password') {
-        message = 'Passowrd is too weak';
+        message = 'Password is too weak';
       }
       emit(
-        state.copyWith(
+      state.copyWith(
           isSuccess: false,
           isSubmitting: false,
           errorMessage: message,

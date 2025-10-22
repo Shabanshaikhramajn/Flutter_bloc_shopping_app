@@ -1,9 +1,13 @@
 
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping_app/application/bloc/login/login_state.dart';
+import 'package:shopping_app/domain/utils/logger.dart';
 
 class LoignCubit extends Cubit<LoginState> {
+  final FirebaseAuth _auth = FirebaseAuth.instance;
   LoignCubit() : super(const LoginState());
 
   void emailChanged(String email) {
@@ -19,19 +23,40 @@ class LoignCubit extends Cubit<LoginState> {
   }
 
   Future<void> submitLogin() async {
-    if (state.email.isEmpty || state.password.isEmpty) {
-      emit(state.copyWith(errorMessage: "Please fill in all fields"));
-      return;
-    }
-    emit(state.copyWith(isLoading: true, errorMessage: null));
+    emit(state.copyWith(isLoading: true, errorMessage: null, isSuccess: false));
+    try{
+        final userCredentials = await _auth.signInWithEmailAndPassword(
+            email: state.email.trim(), password: state.password);
 
-    await Future.delayed(const Duration(seconds: 2));
-    if (state.email == "test@gmail.com" && state.password == "123456") {
-      emit(state.copyWith(isLoading: false));
-    } else {
-      emit(
-        state.copyWith(isLoading: false, errorMessage: "Invalid credentials"),
-      );
+        emit(state.copyWith(isLoading: false,errorMessage: null, isSuccess:  true));
+
+    } on FirebaseAuthException catch (e){
+      if (kDebugMode) {
+        logger.e("firebase catch ${e.toString()}");
+      }
+      // Handle specific Firebase errors
+      String message;
+      switch (e.code) {
+        case 'user-not-found':
+          message = 'No user found for that email.';
+          break;
+        case 'wrong-password':
+          message = 'Wrong password provided.';
+          break;
+        case 'invalid-email':
+          message = 'Invalid email address.';
+          break;
+        default:
+          message = 'Login failed. Please try again.';
+      }
+      emit(state.copyWith(isLoading: false, errorMessage: message, isSuccess: false));
+    } catch(e){
+      if (kDebugMode) {
+        logger.e("catch ${e.toString()}");
+      }
+      emit(state.copyWith(
+          isLoading: false, errorMessage: 'Something went wrong.', isSuccess: false));
     }
+
   }
 }

@@ -10,6 +10,7 @@ import 'package:shopping_app/domain/constants/app_text_styles.dart';
 import 'package:shopping_app/domain/custom_widgets/custom_button.dart';
 import 'package:shopping_app/domain/custom_widgets/custom_textformfield.dart';
 import 'package:shopping_app/domain/custom_widgets/custom_validatior.dart';
+import 'package:shopping_app/routes/go_router.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -82,6 +83,12 @@ class _LoginScreenState extends State<LoginScreen>
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text(state.errorMessage!)),
                     );
+                  }
+                  if(state.isSuccess){
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text("Login successfully")),
+                    );
+                    context.go(RouteNames.bottomSheet);
                   }
                 },
                 builder: (context, state) {
